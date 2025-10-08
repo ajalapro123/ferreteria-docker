@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carrito de Compras</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f9f9f9;
+    }
+
+    header {
+      background: #373736;
+      padding: 15px;
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav ul li a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .carrito-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin-bottom: 15px;
+    }
+
+    .carrito-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-right: 15px;
+    }
+
+    .carrito-info {
+      flex: 1;
+    }
+
+    .carrito-info h3 {
+      margin: 0 0 5px;
+    }
+
+    .carrito-info p {
+      margin: 2px 0;
+      font-size: 14px;
+      color: #555;
+    }
+
+    .carrito-acciones {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cantidad-btn {
+      background: #2E7D32;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    .cantidad-btn:hover {
+      background: #1B5E20;
+    }
+
+    .remove-btn {
+      background: #e53935;
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    .remove-btn:hover {
+      background: #c62828;
+    }
+
+    .resumen {
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .btn-finalizar {
+      margin-top: 15px;
+      background: #ff6600;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .btn-finalizar:hover {
+      background: #e65100;
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Carrito de Compras</h1>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../catalog/catalog.html">Catálogo</a></li>
+        <li><a href="../user/login.html">Login</a></li>
+        <li><a href="../user/register.html">Registro</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Productos en tu carrito</h2>
+    <div id="carrito"></div>
+    <div id="resumen" class="resumen" style="display:none;">
+      <h3 id="total"></h3>
+      <button class="btn-finalizar" onclick="finalizarCompra()">Finalizar Pedido</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Tienda Online. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    function mostrarCarrito() {
+      let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      let contenedor = document.getElementById("carrito");
+      let total = 0;
+
+      contenedor.innerHTML = "";
+
+      if (carrito.length === 0) {
+        contenedor.innerHTML = "<p>El carrito está vacío 🛒</p>";
+        document.getElementById("resumen").style.display = "none";
+      } else {
+        carrito.forEach((p, index) => {
+          contenedor.innerHTML += `
+            <div class="carrito-item">
+              <img src="${p.imagen || '../assets/img/no-image.jpg'}" alt="${p.nombre}">
+              <div class="carrito-info">
+                <h3>${p.nombre}</h3>
+                <p>Precio: $${p.precio}</p>
+                <p>Cantidad: ${p.cantidad}</p>
+              </div>
+              <div class="carrito-acciones">
+                <button class="cantidad-btn" onclick="cambiarCantidad(${index}, -1)">-</button>
+                <button class="cantidad-btn" onclick="cambiarCantidad(${index}, 1)">+</button>
+                <button class="remove-btn" onclick="eliminarProducto(${index})">Eliminar</button>
+              </div>
+            </div>
+          `;
+          total += p.precio * p.cantidad;
+        });
+
+        document.getElementById("total").innerText = "Total: $" + total;
+        document.getElementById("resumen").style.display = "block";
+      }
+    }
+
+    function cambiarCantidad(index, cambio) {
+      let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      carrito[index].cantidad += cambio;
+      if (carrito[index].cantidad <= 0) {
+        carrito.splice(index, 1);
+      }
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+      mostrarCarrito();
+    }
+
+    function eliminarProducto(index) {
+      let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+      carrito.splice(index, 1);
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+      mostrarCarrito();
+    }
+
+    function finalizarCompra() {
+      alert("Gracias por tu compra. Tu pedido ha sido procesado.");
+      localStorage.removeItem("carrito");
+      mostrarCarrito();
+    }
+
+    mostrarCarrito();
+  </script>
+</body>
+</html>

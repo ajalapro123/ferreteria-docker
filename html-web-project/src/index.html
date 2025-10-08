@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Inicio - Ferretería Express</title>
+  <link rel="stylesheet" href="./assets/css/styles.css">
+  <style>
+    /* Banner con fondo */
+    .banner {
+      background: url('./assets/img/fondo-banner.jpg') center/cover no-repeat;
+      color: white;
+      padding: 100px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .banner::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(215, 212, 208, 0.6); /* Capa oscura */
+      z-index: 1;
+    }
+    .banner-content {
+      position: relative;
+      z-index: 2;
+    }
+    .banner img {
+      width: 220px;
+      margin-bottom: 20px;
+    }
+    .banner h2 {
+      font-size: 2.5rem;
+      margin: 10px 0;
+    }
+    .banner p {
+      font-size: 1.2rem;
+      margin: 8px 0;
+    }
+    .btn-banner {
+      margin-top: 20px;
+      padding: 12px 25px;
+      background: #ff6600;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-banner:hover {
+      background: #e65c00;
+    }
+
+    /* Categorías */
+    .categorias {
+      display: flex;
+      justify-content: space-around;
+      margin: 30px 0;
+      flex-wrap: wrap;
+    }
+    .categorias div {
+      background: #c5a723;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      width: 30%;
+      margin: 10px;
+      color: white;
+    }
+
+    /* Productos destacados */
+    #productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 20px;
+    }
+    #productos div {
+      border: 1px solid #ccc;
+      padding: 15px;
+      border-radius: 8px;
+      background: rgb(248, 158, 3);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bienvenido a Ferretería Express</h1>
+    <nav>
+      <ul>
+        <li><a href="./index.html">Inicio</a></li>
+        <li><a href="./catalog/catalog.html">Catálogo</a></li>
+        <li><a href="./cart/cart.html">Carrito</a></li>
+        <li><a href="./user/login.html">Login</a></li>
+        <li><a href="./user/register.html">Registro</a></li>
+        <li><a href="./orders/history.html">Historial</a></li>
+        <li><a href="./contact/contact.html">Contacto</a></li>
+        <li><a href="./support/support.html">Soporte</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- Banner -->
+  <section class="banner">
+    <div class="banner-content">
+      <img src="./assets/img/logo.png" alt="Logo Ferretería Express"> <!--logo -->
+      <h2>Centro de Herramientas</h2>
+      <h2></h2><p>Todo tipo de herramientas manuales y eléctricas.</p>
+      <p>Envíos a todo Colombia</p>
+      <a href="./catalog/catalog.html" class="btn-banner">Ver Catálogo</a>
+    </div>
+  </section>
+
+  <!-- Productos destacados -->
+  <main>
+    <h2 style="text-align:center;">Productos más vendidos</h2>
+    <div id="productos"></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ferretería Online. Todos los derechos reservados.</p>
+  </footer>
+
+  <!-- Script para cargar productos -->
+  <script>
+    fetch("http://localhost:3000/productos")
+      .then(response => response.json())
+      .then(data => {
+      
+        let contenedor = document.getElementById("productos");
+        contenedor.innerHTML = "";
+        data.slice(0, 4).forEach(p => { //solo muestra 4 productos
+          contenedor.innerHTML += `
+            <div>
+              <h3>${p.nombre}</h3>
+              <p><b>Precio:</b> $${p.precio}</p>
+              <p><b>Disponible:</b> ${p.cantidad}</p>
+            </div>
+          `;
+        });
+      })
+      .catch(err => console.error("Error cargando productos:", err));
+  </script>
+</body>
+</html>

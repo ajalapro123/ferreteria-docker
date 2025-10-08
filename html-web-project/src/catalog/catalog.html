@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Catálogo de productos</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f4f4; }
+    header { background: #414141; color: #fff; padding: 15px; text-align: center; }
+    header h1 { margin: 0; }
+    nav ul { list-style: none; display: flex; justify-content: center; gap: 15px; padding: 0; margin: 10px 0 0; }
+    nav ul li a { color: white; text-decoration: none; font-weight: bold; }
+
+    .productos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; padding: 20px; }
+    .producto-card { background: white; padding: 15px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+    .producto-card h3 { margin: 10px 0 6px; color: #222; }
+    .producto-card p { margin: 6px 0; }
+
+    .producto-img{
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #fafafa;
+    }
+
+    .btn-comprar { margin-top: 10px; padding: 10px 15px; background: #ff6600; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+    .btn-comprar:hover { background: #e65c00; }
+
+    /* Carrito lateral */
+    .carrito { position: fixed; top: 0; right: -400px; width: 350px; height: 100%; background: white; box-shadow: -2px 0 5px rgba(0,0,0,0.3); padding: 20px; transition: right 0.3s ease; overflow-y: auto; z-index: 1000; }
+    .carrito.abierto { right: 0; }
+    .carrito h2 { margin-top: 0; }
+    .carrito-item { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+    .carrito-item button { background: none; border: none; color: red; cursor: pointer; font-size: 14px; }
+    .carrito-footer { margin-top: 20px; text-align: center; }
+    .btn-finalizar, .btn-ver-carrito { display: block; width: 100%; padding: 12px; margin: 8px 0; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+    .btn-finalizar { background: #ff6600; color: white; font-weight: bold; }
+    .btn-ver-carrito { background: #f4f4f4; color: #333; border: 1px solid #ddd; }
+    .btn-cerrar { float: right; background: none; border: none; font-size: 20px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Catálogo de Productos</h1>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../cart/cart.html">Carrito</a></li>
+        <li><a href="../user/login.html">Login</a></li>
+        <li><a href="../user/register.html">Registro</a></li>
+        <li><a href="../orders/history.html">Historial</a></li>
+        <li><a href="../contact/contact.html">Contacto</a></li>
+        <li><a href="../support/support.html">Soporte</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h2 style="text-align:center; margin-top:20px;">Productos destacados</h2>
+    <div id="productos" class="productos-grid"></div>
+  </main>
+
+  <!-- Carrito lateral -->
+  <div id="carrito" class="carrito">
+    <button class="btn-cerrar" onclick="toggleCarrito()">✖</button>
+    <h2>Carrito</h2>
+    <div id="carrito-items"></div>
+    <div class="carrito-footer">
+      <p id="carrito-total">Total: $0</p>
+      <button class="btn-finalizar">Finalizar pedido</button>
+      <button class="btn-ver-carrito" onclick="irAlCarrito()">Ver carrito</button>
+    </div>
+  </div>
+
+  <footer>
+    <p style="text-align:center; padding:10px; background:#2E7D32; color:white;">
+      &copy; 2025 Tienda Online. Todos los derechos reservados.
+    </p>
+  </footer>
+
+  <script>
+    let carrito = [];
+    let productosCache = []; // guardamos los productos del backend aquí
+
+    function toggleCarrito() {
+      document.getElementById("carrito").classList.toggle("abierto");
+    }
+
+    function actualizarCarrito() {
+      const contenedor = document.getElementById("carrito-items");
+      const totalEl = document.getElementById("carrito-total");
+      contenedor.innerHTML = "";
+
+      let total = 0;
+      carrito.forEach((item, index) => {
+        total += item.precio * item.cantidad;
+        contenedor.innerHTML += `
+          <div class="carrito-item">
+            <span>${item.nombre} - $${item.precio.toLocaleString()} x ${item.cantidad}</span>
+            <button onclick="removerDelCarrito(${index})">Eliminar</button>
+          </div>
+        `;
+      });
+
+      totalEl.textContent = "Total: $" + total.toLocaleString();
+    }
+
+    function agregarAlCarritoPorId(id) {
+      const prod = productosCache.find(x => x.id === id);
+      if (!prod) return;
+
+      const existente = carrito.find(i => i.id === id);
+      if (existente) {
+        existente.cantidad += 1;
+      } else {
+        carrito.push({
+          id: prod.id,
+          nombre: prod.nombre,
+          precio: Number(prod.precio),
+          cantidad: 1
+        });
+      }
+      actualizarCarrito();
+      toggleCarrito(); // abre el carrito al agregar
+    }
+
+    function removerDelCarrito(index) {
+      carrito.splice(index, 1);
+      actualizarCarrito();
+    }
+
+    function irAlCarrito() {
+      localStorage.setItem("carrito", JSON.stringify(carrito));
+      window.location.href = "../cart/cart.html";
+    }
+
+    // Cargar productos desde backend y pintar tarjetas
+    fetch("http://localhost:3000/productos")
+      .then(res => res.json())
+      .then(data => {
+        productosCache = data; // cache para el carrito
+        const contenedor = document.getElementById("productos");
+        contenedor.innerHTML = "";
+        data.forEach(p => {
+          const url = p.imagenUrl || p.imagen_url || "";
+          contenedor.innerHTML += `
+            <div class="producto-card">
+              <img src="${p.imagenUrl}" alt="${p.nombre}" class="producto-img">                  
+              <h3>${p.nombre}</h3>
+              <p><b>Precio:</b> $${Number(p.precio).toLocaleString()}</p>
+              <p><b>Stock:</b> ${p.cantidad}</p>
+              <button class="btn-comprar" onclick="agregarAlCarritoPorId(${p.id})">Añadir al carrito</button>
+            </div>
+          `;
+        });
+      })
+      .catch(err => console.error("Error cargando productos:", err));
+  </script>
+</body>
+</html>
+
+
+
+

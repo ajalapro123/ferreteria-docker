@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de Pedidos - Ferretería Express</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      background-color: #f4f6f8;
+      color: #333;
+    }
+
+    header {
+      background: #2E7D32;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+
+    nav ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    nav ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav ul li a:hover {
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: #2E7D32;
+      margin-bottom: 30px;
+    }
+
+    .pedido {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #fafafa;
+    }
+
+    .pedido h3 {
+      margin: 0 0 10px;
+      color: #1B5E20;
+    }
+
+    .pedido-info {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .pedido-info p {
+      margin: 5px 0;
+    }
+
+    .estado {
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 5px;
+    }
+
+    .estado.entregado {
+      background: #C8E6C9;
+      color: #2E7D32;
+    }
+
+    .estado.pendiente {
+      background: #FFF3CD;
+      color: #B8860B;
+    }
+
+    .estado.cancelado {
+      background: #F8D7DA;
+      color: #C62828;
+    }
+
+    .productos {
+      margin-top: 10px;
+      border-top: 1px solid #ddd;
+      padding-top: 10px;
+    }
+
+    .producto-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed #ccc;
+    }
+
+    .producto-item:last-child {
+      border-bottom: none;
+    }
+
+    .producto-item p {
+      margin: 0;
+    }
+
+    .total {
+      text-align: right;
+      font-weight: bold;
+      margin-top: 10px;
+      color: #2E7D32;
+    }
+
+    .btn-detalles {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .btn-detalles:hover {
+      background: #388E3C;
+    }
+
+    footer {
+      background: #2E7D32;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 14px;
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ferretería Express</h1>
+    <nav>
+      <ul>
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="../catalog/catalog.html">Catálogo</a></li>
+        <li><a href="../cart/cart.html">Carrito</a></li>
+        <li><a href="../user/login.html">Login</a></li>
+        <li><a href="../user/register.html">Registro</a></li>
+        <li><a href="../orders/history.html">Historial</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <h2> Historial de Pedidos</h2>
+    <div id="historial"></div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Ferretería Express. Todos los derechos reservados.</p>
+  </footer>
+
+  <script>
+    // Simulación de pedidos (más adelante puedes conectar a tu BD)
+    const pedidos = [
+      {
+        id: "PED-2025-001",
+        fecha: "2025-09-29",
+        estado: "entregado",
+        productos: [
+          { nombre: "Taladro inalámbrico", cantidad: 1, precio: 250000 },
+          { nombre: "Caja de tornillos", cantidad: 2, precio: 15000 },
+        ]
+      },
+      {
+        id: "PED-2025-002",
+        fecha: "2025-10-01",
+        estado: "pendiente",
+        productos: [
+          { nombre: "Martillo reforzado", cantidad: 1, precio: 30000 },
+          { nombre: "Cinta métrica", cantidad: 1, precio: 10000 },
+        ]
+      },
+      {
+        id: "PED-2025-003",
+        fecha: "2025-08-22",
+        estado: "cancelado",
+        productos: [
+          { nombre: "Guantes de seguridad", cantidad: 2, precio: 12000 },
+        ]
+      }
+    ];
+
+    const historialDiv = document.getElementById("historial");
+
+    pedidos.forEach(p => {
+      const total = p.productos.reduce((sum, prod) => sum + prod.precio * prod.cantidad, 0);
+      const estadoClass = p.estado === "entregado" ? "entregado" : p.estado === "pendiente" ? "pendiente" : "cancelado";
+
+      let productosHTML = "";
+      p.productos.forEach(prod => {
+        productosHTML += `
+          <div class="producto-item">
+            <p>${prod.nombre} (x${prod.cantidad})</p>
+            <p>$${prod.precio * prod.cantidad}</p>
+          </div>
+        `;
+      });
+
+      historialDiv.innerHTML += `
+        <div class="pedido">
+          <h3>Pedido #${p.id}</h3>
+          <div class="pedido-info">
+            <p><b>Fecha:</b> ${p.fecha}</p>
+            <p><b>Estado:</b> <span class="estado ${estadoClass}">${p.estado.toUpperCase()}</span></p>
+          </div>
+          <div class="productos">
+            ${productosHTML}
+          </div>
+          <p class="total">Total: $${total}</p>
+          <button class="btn-detalles">Ver detalles</button>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

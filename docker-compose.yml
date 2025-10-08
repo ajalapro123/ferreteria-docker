@@ -1,0 +1,16 @@
+
+version: "3.9"
+services:
+  db:
+    image: mysql:8.0
+    container_name: ferreteria_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ferreteria
+      MYSQL_USER: ferreteria_user
+      MYSQL_PASSWORD: ferreteria_pass
+    ports:
+      - "3310:3306"
+    volumes:
+      - ./db/ferreteria.sql:/docker-entrypoint-initdb.d/init.sql
